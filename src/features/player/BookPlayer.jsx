@@ -47,12 +47,12 @@ const BookPlayer = () => {
 
       const pages = [];
       const LINES_PER_PAGE = 6;
-      
+
       for (let i = 0; i < formattedLyrics.length; i += LINES_PER_PAGE) {
         const pageLines = formattedLyrics.slice(i, i + LINES_PER_PAGE);
         const lastLine = pageLines[pageLines.length - 1];
         const firstLine = pageLines[0];
-        
+
         pages.push({
           type: 'lyrics',
           lines: pageLines,
@@ -73,8 +73,8 @@ const BookPlayer = () => {
         pages.push({
           type: 'exercise_prompt',
           content: {
-            title: "Test Your Knowledge",
-            description: "Ready to check what you've learned?",
+            title: "Ready for an Encore",
+            description: "Keep the rhythm going with a little challenge.",
             buttonText: "Start Exercises"
           }
         });
@@ -107,10 +107,10 @@ const BookPlayer = () => {
     const checkMobile = () => {
       setIsMobile(window.innerWidth < 1024);
     };
-    
+
     checkMobile();
     window.addEventListener('resize', checkMobile);
-    
+
     return () => window.removeEventListener('resize', checkMobile);
   }, []);
 
@@ -120,7 +120,7 @@ const BookPlayer = () => {
 
     const contentPages = currentSong.pages || [];
     const generatedSheets = [];
-    
+
     // Create Cover Sheet (Sheet 0)
     generatedSheets.push({
       index: 0,
@@ -207,8 +207,8 @@ const BookPlayer = () => {
     if (!isMobile) {
       const exerciseSheetIndex = sheets.findIndex(s => s.front.type === 'exercise_prompt' || s.back.type === 'exercise_prompt');
       if (exerciseSheetIndex !== -1) {
-        const targetPageIndex = sheets[exerciseSheetIndex].front.type === 'exercise_prompt' 
-          ? exerciseSheetIndex 
+        const targetPageIndex = sheets[exerciseSheetIndex].front.type === 'exercise_prompt'
+          ? exerciseSheetIndex
           : exerciseSheetIndex + 1;
         dispatch(setPage(targetPageIndex));
       }
@@ -227,10 +227,10 @@ const BookPlayer = () => {
     if (isMobile) {
       if (!mobilePages.length) return;
 
-      const activeMobileIndex = mobilePages.findIndex(page => 
-        page.type === 'lyrics' && 
+      const activeMobileIndex = mobilePages.findIndex(page =>
+        page.type === 'lyrics' &&
         page.startTime !== undefined &&
-        currentTime >= page.startTime && 
+        currentTime >= page.startTime &&
         currentTime <= page.endTime
       );
 
@@ -296,11 +296,11 @@ const BookPlayer = () => {
         // If current time is past the final lyric, flip to the exercise page
         if (currentTime > lastLyricEndTime && lastLyricEndTime > 0) {
           const exerciseSheetIndex = sheets.findIndex(s => s.front.type === 'exercise_prompt' || s.back.type === 'exercise_prompt');
-          
+
           if (exerciseSheetIndex !== -1) {
             // Determine exactly which page index shows the exercise prompt
-            const targetPageIndex = sheets[exerciseSheetIndex].front.type === 'exercise_prompt' 
-              ? exerciseSheetIndex 
+            const targetPageIndex = sheets[exerciseSheetIndex].front.type === 'exercise_prompt'
+              ? exerciseSheetIndex
               : exerciseSheetIndex + 1;
 
             // Flip only if we aren't already on that page
@@ -323,10 +323,10 @@ const BookPlayer = () => {
           <h1 className="cover-title-mobile">{content.data.title}</h1>
           <p className="cover-artist-mobile">{content.data.artist}</p>
           {content.data.coverUrl && (
-            <img 
-              src={content.data.coverUrl} 
-              className="cover-image-mobile" 
-              alt="Cover" 
+            <img
+              src={content.data.coverUrl}
+              className="cover-image-mobile"
+              alt="Cover"
             />
           )}
           <div className="text-amber-600 mt-auto text-sm animate-pulse pb-4">
@@ -353,10 +353,10 @@ const BookPlayer = () => {
           <div className="flex-1 overflow-y-auto custom-scrollbar pr-2">
             <div className="space-y-4 pb-4">
               {content.lines.map((line, idx) => {
-                const isActive = currentTime >= line.time && currentTime < (content.lines[idx+1]?.time || line.endTime + 1);
+                const isActive = currentTime >= line.time && currentTime < (content.lines[idx + 1]?.time || line.endTime + 1);
                 return (
-                  <div 
-                    key={idx} 
+                  <div
+                    key={idx}
                     className={`lyric-line-mobile ${isActive ? 'active' : ''}`}
                     onClick={(e) => { e.stopPropagation(); handleSeek(line.time); }}
                   >
@@ -377,7 +377,7 @@ const BookPlayer = () => {
           <h2 className="text-xl font-bold text-amber-900 mb-4 text-center shrink-0">
             Vocabulary
           </h2>
-          
+
           <div className="flex-1 overflow-y-auto custom-scrollbar pr-2" style={{ maxHeight: currentSong.exercise ? 'calc(100% - 100px)' : '100%' }}>
             <div className="space-y-3 pb-4">
               {content.words.map((vocab, k) => (
@@ -396,7 +396,7 @@ const BookPlayer = () => {
                 id="tour-start-exercise"
                 className="quiz-button-mobile relative z-50"
                 style={{
-                  backgroundImage:`url(${buttonBG})`,
+                  backgroundImage: `url(${buttonBG})`,
                   backgroundSize: 'contain',
                   backgroundRepeat: 'no-repeat'
                 }}
@@ -425,7 +425,7 @@ const BookPlayer = () => {
             id="tour-start-exercise"
             className="quiz-button-mobile relative z-50"
             style={{
-              backgroundImage:`url(${buttonBG})`,
+              backgroundImage: `url(${buttonBG})`,
               backgroundSize: 'contain',
               backgroundRepeat: 'no-repeat'
             }}
@@ -462,10 +462,10 @@ const BookPlayer = () => {
             {content.data.artist}
           </p>
           {content.data.coverUrl && (
-            <img 
-              src={content.data.coverUrl} 
-              className="w-48 h-48 md:w-56 md:h-56 lg:w-60 lg:h-60 object-cover rounded-full border-2 border-black shadow-2xl" 
-              alt="Cover" 
+            <img
+              src={content.data.coverUrl}
+              className="w-48 h-48 md:w-56 md:h-56 lg:w-60 lg:h-60 object-cover rounded-full border-2 border-black shadow-2xl"
+              alt="Cover"
             />
           )}
           <div className="mt-8 md:mt-12 text-amber-400 opacity-50 text-sm animate-pulse">
@@ -491,10 +491,10 @@ const BookPlayer = () => {
           </h3>
           <div className="space-y-2 md:space-y-3 overflow-y-auto max-h-[55vh]">
             {content.lines.map((line, idx) => {
-              const isActive = currentTime >= line.time && currentTime < (content.lines[idx+1]?.time || line.endTime + 1);
+              const isActive = currentTime >= line.time && currentTime < (content.lines[idx + 1]?.time || line.endTime + 1);
               return (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className={`lyric-line ${isActive ? 'active' : ''}`}
                   onClick={(e) => { e.stopPropagation(); handleSeek(line.time); }}
                 >
@@ -519,7 +519,7 @@ const BookPlayer = () => {
               <div key={k} className="vocab-card">
                 <span className="font-bold text-amber-900 text-base md:text-lg">
                   {vocab.word}
-                </span> 
+                </span>
                 <span className="text-sm md:text-base text-gray-600 ml-2">
                   → {vocab.translation}
                 </span>
@@ -535,27 +535,27 @@ const BookPlayer = () => {
     }
 
     if (content.type === 'exercise_prompt') {
-        return (
-            <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-b from-transparent to-black/10">
-                <div className="mb-8">
-                    <h2 className="text-4xl font-serif text-amber-900 mb-4">{content.content.title}</h2>
-                    <p className="text-xl text-stone-700 font-serif italic">{content.content.description}</p>
-                </div>
+      return (
+        <div className="h-full flex flex-col items-center justify-center text-center p-8 bg-gradient-to-b from-transparent to-black/10">
+          <div className="mb-8">
+            <h2 className="text-4xl font-serif text-amber-900 mb-4">{content.content.title}</h2>
+            <p className="text-xl text-stone-700 font-serif italic">{content.content.description}</p>
+          </div>
 
-                 <Button 
-                id="tour-start-exercise"
-                className="text-base md:text-lg font-Merriweather p-6 md:p-8 lg:p-10 flex items-center gap-2 text-white w-full max-w-[200px] md:max-w-[220px] lg:max-w-[250px] text-center justify-center transform hover:scale-105 transition-transform"
-                style={{backgroundImage: `url(${buttonBG})`, backgroundSize: 'contain'}}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  handleStartExercise();
-                }}
-              >
-                <img src={topicon} alt="" className="w-4 h-4 md:w-5 md:h-5" />
-                {content.content.buttonText}
-              </Button>
-            </div>
-        );
+          <Button
+            id="tour-start-exercise"
+            className="text-base md:text-lg font-Merriweather p-6 md:p-8 lg:p-10 flex items-center gap-2 text-white w-full max-w-[200px] md:max-w-[220px] lg:max-w-[250px] text-center justify-center transform hover:scale-105 transition-transform"
+            style={{ backgroundImage: `url(${buttonBG})`, backgroundSize: 'contain' }}
+            onClick={(e) => {
+              e.stopPropagation();
+              handleStartExercise();
+            }}
+          >
+            <img src={topicon} alt="" className="w-4 h-4 md:w-5 md:h-5" />
+            {content.content.buttonText}
+          </Button>
+        </div>
+      );
     }
 
     return (
@@ -577,9 +577,9 @@ const BookPlayer = () => {
   return (
     <div className="book-container">
       {/* Hidden Audio Element */}
-      <audio 
-        ref={audioRef} 
-        src={currentSong.audioUrl} 
+      <audio
+        ref={audioRef}
+        src={currentSong.audioUrl}
         onTimeUpdate={handleTimeUpdate}
         onLoadedMetadata={handleLoadedMetadata}
         onEnded={handleAudioEnded}
@@ -600,7 +600,7 @@ const BookPlayer = () => {
           {/* Navigation Arrows */}
           <div className="mobile-navigation">
             {currentPageIndex > 0 && (
-              <button 
+              <button
                 className="nav-button"
                 onClick={() => flipToSheet(currentPageIndex - 1)}
                 aria-label="Previous page"
@@ -609,7 +609,7 @@ const BookPlayer = () => {
               </button>
             )}
             {currentPageIndex < mobilePages.length - 1 && (
-              <button 
+              <button
                 className="nav-button"
                 onClick={() => flipToSheet(currentPageIndex + 1)}
                 aria-label="Next page"
@@ -620,17 +620,17 @@ const BookPlayer = () => {
           </div>
 
           {/* Swipe Areas for Touch Navigation */}
-          <div 
+          <div
             className="swipe-area swipe-left"
             onClick={() => currentPageIndex > 0 && flipToSheet(currentPageIndex - 1)}
           />
-          <div 
+          <div
             className="swipe-area swipe-right"
             onClick={() => currentPageIndex < mobilePages.length - 1 && flipToSheet(currentPageIndex + 1)}
           />
 
           {/* Current Page Content */}
-          <div 
+          <div
             className="page-mobile"
             style={{
               backgroundImage: `url(${pageBG})`,
@@ -641,7 +641,7 @@ const BookPlayer = () => {
             }}
           >
             {mobilePages[currentPageIndex] && renderMobileContent(
-              mobilePages[currentPageIndex], 
+              mobilePages[currentPageIndex],
               true
             )}
           </div>
@@ -649,7 +649,7 @@ const BookPlayer = () => {
       ) : (
         /* Desktop 3D Book Interface */
         <>
-          <div 
+          <div
             id="book-stage"
             style={{
               transformStyle: 'preserve-3d',
@@ -662,17 +662,17 @@ const BookPlayer = () => {
               const isFlipped = idx <= currentPageIndex - 1;
 
               return (
-                <div 
-                  key={idx} 
+                <div
+                  key={idx}
                   className={`page ${isFlipped ? 'flipped' : ''}`}
-                  style={{ 
+                  style={{
                     zIndex: isFlipped ? idx : 50 - idx,
                     transformStyle: 'preserve-3d',
                     WebkitTransformStyle: 'preserve-3d'
                   }}
                   onClick={() => flipToSheet(isFlipped ? idx : idx + 1)}
                 >
-                  <div 
+                  <div
                     className={`front ${sheet.front.type === 'cover_art' ? 'cover-front' : ''}`}
                     style={{
                       backgroundImage: sheet.front.type === 'cover_art' ? `url(${pageBGCover})` : `url(${pageBGreverse})`,
@@ -690,7 +690,7 @@ const BookPlayer = () => {
                       {idx * 2 + 1}
                     </div>
                   </div>
-                  <div 
+                  <div
                     className={`back ${sheet.back.type === 'cover_art' ? 'cover-back' : ''}`}
                     style={{
                       backgroundImage: sheet.back.type === 'cover_art' ? 'none' : `url(${pageBG})`,
