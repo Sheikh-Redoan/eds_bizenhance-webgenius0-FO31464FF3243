@@ -2,6 +2,7 @@ export const ROLES = {
   STUDENT: 'student',
   TEACHER: 'teacher',
   LINGUIST: 'linguist',
+  ARTIST: 'artist',
   ADMIN: 'admin',
 };
 

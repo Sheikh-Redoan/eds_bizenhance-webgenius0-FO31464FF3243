@@ -1,5 +1,11 @@
 # React + Vite
 
+## Study Chambers
+
+The signed-in community uses the configured `VITE_BASE_API_URL` for chamber discovery, personal lists, sessions, and membership requests. Teachers can publish chambers; hosts can edit, delete, and approve pending requests. Students (including accounts returned as `User`) can request to join. Class links are shown to hosts and approved members only; the backend must enforce these permissions. Enter session times in UTC. Unpublished form drafts are local to the current app session.
+
+Run `node --test tests/studyChambers.test.js` to verify the API contracts with mocked responses, without writing to the live service.
+
 This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
 Currently, two official plugins are available:

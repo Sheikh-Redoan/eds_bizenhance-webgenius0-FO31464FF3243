@@ -4,12 +4,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "../../redux/endpoints/authApi";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
-import Textarea from "../../components/ui/Textarea";
+import { ROLES } from "../community/constants";
 import buttonBG from "../../assets/images/Buttonbordersecoundary.png";
 import loginBorder from "../../assets/images/signup page border.svg";
 import logo from "../../assets/images/MainLogo.png";
 import { motion } from "framer-motion";
-import { User, Mail, Lock, UserPlus, Eye, EyeOff, AlertCircle, Users, UserCheck } from "lucide-react";
+import { User, Mail, Lock, UserPlus, Eye, EyeOff, AlertCircle } from "lucide-react";
 
 const Signup = () => {
   const navigate = useNavigate();
@@ -19,7 +19,7 @@ const Signup = () => {
     email: "",
     password: "",
     confirmPassword: "",
-    userType: "customer" // customer or artist
+    role: ROLES.STUDENT,
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -90,6 +90,7 @@ const Signup = () => {
         email: formData.email,
         password: formData.password,
         password_confirmation: formData.confirmPassword,
+        role: formData.role,
       }).unwrap();
       
       console.log("Registration successful - First time user");
@@ -151,11 +152,6 @@ const Signup = () => {
     }
   };
 
-  const userTypeOptions = [
-    { id: "customer", label: "Continue as a Customer", icon: Users, description: "Listen, learn, and enjoy music" },
-    { id: "artist", label: "Continue as an Artist", icon: UserCheck, description: "Share your music and lyrics" }
-  ];
-
   return (
     <div className="min-h-screen flex items-center justify-center p-4" style={{ 
       height: "calc(100vh - 81px)"
@@ -212,12 +208,27 @@ const Signup = () => {
             <h1 className="text-center text-white text-3xl font-normal font-Merriweather leading-[60px] mb-2">
               Sign up
             </h1>
-            <p className="text-center justify-center text-white/80 text-l font-normal font-Merriweather leading-6">
-              Continue as a Customer
-            </p>
           </motion.div>
 
           <form onSubmit={handleSubmit} className="space-y-6">
+            <motion.div variants={itemVariants}>
+              <label htmlFor="signup-role" className="block mb-2 text-white font-Merriweather">
+                Account role
+              </label>
+              <select
+                id="signup-role"
+                name="role"
+                value={formData.role}
+                onChange={handleChange}
+                className="w-full font-merriweather font-normal text-[16px] leading-[24px]',
+          'text-[#AAAAAA] placeholder:text-[#AAAAAA] text-[#AAAAAA] placeholder:text-[#AAAAAA] px-[30px] py-[10px] border border-[#B49267] bg-[#B49267]/30   focus:outline-none focus:ring-2 focus:ring-[#D4A76A]"
+              >
+                <option className="text-black" value={ROLES.STUDENT}>Student</option>
+                <option className="text-black" value={ROLES.TEACHER}>Teacher</option>
+                <option className="text-black" value={ROLES.LINGUIST}>Linguist</option>
+                <option className="text-black" value={ROLES.ARTIST}>Artist</option>
+              </select>
+            </motion.div>
             {/* Name Input */}
             <motion.div variants={itemVariants}>
               

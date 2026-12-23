@@ -1,7 +1,6 @@
 import { baseApi } from './baseApi';
 import {
   MOCK_THREADS,
-  MOCK_COURSES,
   MOCK_CONTESTS,
   MOCK_SONGS_ARCHIVE,
 } from '../../features/community/mocks/communityData';
@@ -170,54 +169,53 @@ export const communityApi = baseApi.injectEndpoints({
 
     // Courses & Study Chambers
     getCourses: builder.query({
-      queryFn: async () => {
-        return { data: MOCK_COURSES };
-      },
+      query: (page = 1) => ({ url: '/study-chambers', params: { page } }),
+      transformResponse: (res) => res.data,
       providesTags: [{ type: 'Course', id: 'LIST' }],
     }),
 
+    getMyCourses: builder.query({
+      query: () => '/my-study-chambers',
+      transformResponse: (res) => res.data,
+      providesTags: [{ type: 'Course', id: 'MINE' }],
+    }),
+
     getCourse: builder.query({
-      queryFn: async (courseId) => {
-        const course = MOCK_COURSES.find((c) => c.id === courseId) || MOCK_COURSES[0];
-        return { data: course };
-      },
+      query: (id) => `/study-chambers/${id}`,
+      transformResponse: (res) => res.data,
       providesTags: (result, error, id) => [{ type: 'Course', id }],
     }),
 
     createCourse: builder.mutation({
-      queryFn: async (newCourse) => {
-        const created = {
-          ...newCourse,
-          id: `course-${Date.now()}`,
-          enrolledCount: 1,
-          createdAt: new Date().toISOString(),
-        };
-        MOCK_COURSES.unshift(created);
-        return { data: created };
-      },
-      invalidatesTags: [{ type: 'Course', id: 'LIST' }],
+      query: (body) => ({ url: '/study-chambers/create', method: 'POST', body }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: ['Course'],
+    }),
+
+    updateCourse: builder.mutation({
+      query: ({ id, body }) => ({ url: `/study-chambers/update/${id}`, method: 'POST', body }),
+      invalidatesTags: ['Course'],
+    }),
+
+    deleteCourse: builder.mutation({
+      query: (id) => ({ url: `/study-chambers/delete/${id}`, method: 'POST' }),
+      invalidatesTags: ['Course', 'Enrollment'],
     }),
 
     requestToJoinCourse: builder.mutation({
-      queryFn: async ({ courseId, note }) => {
-        const course = MOCK_COURSES.find((c) => c.id === courseId);
-        if (course) {
-          course.userRequestStatus = 'pending';
-        }
-        return { data: { success: true, status: 'pending' } };
-      },
-      invalidatesTags: (result, error, { courseId }) => [{ type: 'Course', id: courseId }],
+      query: (id) => ({ url: `/study-chambers/join/${id}`, method: 'POST' }),
+      invalidatesTags: ['Course', 'Enrollment'],
     }),
 
-    cancelJoinRequest: builder.mutation({
-      queryFn: async ({ courseId }) => {
-        const course = MOCK_COURSES.find((c) => c.id === courseId);
-        if (course) {
-          course.userRequestStatus = null;
-        }
-        return { data: { success: true } };
-      },
-      invalidatesTags: (result, error, { courseId }) => [{ type: 'Course', id: courseId }],
+    getCourseRequests: builder.query({
+      query: (id) => ({ url: `/study-chambers/${id}/requests`, params: { status: 'pending' } }),
+      transformResponse: (res) => res.data,
+      providesTags: ['Enrollment'],
+    }),
+
+    approveCourseRequest: builder.mutation({
+      query: (requestId) => ({ url: `/study-chambers/request-status/${requestId}`, method: 'POST', body: { status: 'approved' } }),
+      invalidatesTags: ['Course', 'Enrollment'],
     }),
 
     // Contests & Creative Forge
@@ -278,10 +276,14 @@ export const {
   useCreateThreadMutation,
   useUpdateThreadStatusMutation,
   useGetCoursesQuery,
+  useGetMyCoursesQuery,
   useGetCourseQuery,
   useCreateCourseMutation,
   useRequestToJoinCourseMutation,
-  useCancelJoinRequestMutation,
+  useUpdateCourseMutation,
+  useDeleteCourseMutation,
+  useGetCourseRequestsQuery,
+  useApproveCourseRequestMutation,
   useGetContestsQuery,
   useGetContestQuery,
   useSubmitCreativeWorkMutation,

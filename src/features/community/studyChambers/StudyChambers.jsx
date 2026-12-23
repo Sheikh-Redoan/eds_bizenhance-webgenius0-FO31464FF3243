@@ -4,7 +4,8 @@ import { ChevronRight } from 'lucide-react';
 import CourseCard from './components/CourseCard';
 import EmptyState from '../../../components/ui/EmptyState';
 import Skeleton from '../../../components/ui/Skeleton';
-import { useGetCoursesQuery } from '../../../redux/api/communityApi';
+import { useGetCoursesQuery, useGetMyCoursesQuery } from '../../../redux/api/communityApi';
+import { chamberError } from './chamberUtils';
 import RoleGate from '../components/RoleGate';
 import { ROLES } from '../constants';
 import buttonBorderSecondary from '../../../assets/images/Buttonbordersecoundary.png';
@@ -12,22 +13,18 @@ import studyChambersBannerImg from '../../../assets/images/study_chambers.jpg';
 
 export const StudyChambers = () => {
   const navigate = useNavigate();
-  const [selectedLang, setSelectedLang] = useState('ALL LANGUAGES');
-
-  const { data: courses = [], isLoading } = useGetCoursesQuery();
-
-  const tabs = [
-    { id: 'ALL LANGUAGES', label: 'ALL LANGUAGES' },
-    { id: 'SPANISH', label: 'SPANISH' },
-    { id: 'FRENCH', label: 'FRENCH' },
-    { id: 'JAPANESE', label: 'JAPANESE' },
-    { id: 'KOREAN', label: 'KOREAN' },
-  ];
-
-  const filteredCourses = courses.filter((c) => {
-    if (selectedLang === 'ALL LANGUAGES') return true;
-    return (c.language || '').toUpperCase() === selectedLang;
-  });
+  const [selectedLang, setSelectedLang] = useState('');
+  const [tab, setTab] = useState('All chambers');
+  const [page, setPage] = useState(1);
+  const all = tab === 'All chambers';
+  const list = useGetCoursesQuery(page, { skip: !all });
+  const mine = useGetMyCoursesQuery(undefined, { skip: all });
+  const query = all ? list : mine;
+  const data = query.currentData;
+  const courses = (all ? data?.data : tab === 'Created by me' ? data?.created_chambers : data?.joined_chambers) ?? [];
+  const languages = [...new Set(courses.map(c => c.language?.name).filter(Boolean))];
+  const filteredCourses = courses.filter(c => !selectedLang || c.language?.name === selectedLang);
+  const changePage = (next) => { setSelectedLang(''); setPage(next); };
 
   return (
     <div className="w-full max-w-[1200px] mx-auto flex flex-col justify-start items-start gap-8 my-2 px-2 sm:px-0">
@@ -102,26 +99,33 @@ export const StudyChambers = () => {
 
         {/* 4. Tab Strip */}
         <div className="w-full border-b border-stone-400/40 flex items-end overflow-x-auto no-scrollbar">
-          {tabs.map((tab) => {
-            const isActive = selectedLang === tab.id;
+          {['All chambers', 'Created by me', 'Joined by me'].map((label) => {
+            const isActive = tab === label;
             return (
               <button
-                key={tab.id}
+                key={label}
+                aria-pressed={isActive}
                 type="button"
-                onClick={() => setSelectedLang(tab.id)}
+                onClick={() => { setTab(label); setSelectedLang(''); }}
                 className={`px-4 sm:px-6 py-3 font-Merriweather text-sm sm:text-base cursor-pointer whitespace-nowrap transition-colors border-b-2 -mb-[2px] ${isActive
                     ? 'text-white border-stone-300 font-semibold'
                     : 'text-white/70 hover:text-white border-transparent'
                   }`}
               >
-                {tab.label}
+                {label}
               </button>
             );
           })}
         </div>
 
         {/* 5. Courses List */}
-        {isLoading ? (
+        {languages.length > 0 && <label className="text-white">Language{all && data.last_page > 1 ? ' on this page' : ''}{' '}
+          <select className="bg-transparent px-3 py-2 text-white" value={selectedLang} onChange={e => setSelectedLang(e.target.value)}>
+            <option className='text-black' value="">All languages</option>
+            {languages.map(name => <option className='text-black' key={name}>{name}</option>)}
+          </select>
+        </label>}
+        {query.isError ? <p role="alert">{chamberError(query.error, 'Could not load chambers.')} <button onClick={() => query.refetch()}>Retry</button></p> : !data ? (
           <div className="w-full space-y-4 pt-2">
             <Skeleton variant="card" className="h-44" />
             <Skeleton variant="card" className="h-44" />
@@ -130,18 +134,22 @@ export const StudyChambers = () => {
           <div className="w-full py-8">
             <EmptyState
               title="No Study Chambers found"
-              description="There are currently no active cohorts for this dialect. Check back or request a session from a master teacher."
-              actionLabel="Create Course"
-              onAction={() => navigate('/community/study-chambers/courses/new')}
+              description="No chambers match this view."
             />
           </div>
         ) : (
           <div className="w-full flex flex-col gap-4 sm:gap-5 pt-1">
             {filteredCourses.map((course) => (
-              <CourseCard key={course.id} course={course} />
+              
+              <CourseCard key={course.id} course={course} own={tab === 'Created by me'} />
             ))}
           </div>
         )}
+        {all && (page > 1 || data?.last_page > 1) && <nav aria-label="Chamber pages" className="flex gap-4">
+          <button disabled={page <= 1} onClick={() => changePage(page - 1)}>Previous</button>
+          <span>Page {page}{data && ` of ${data.last_page}`}</span>
+          <button disabled={!data || page >= data.last_page} onClick={() => changePage(page + 1)}>Next</button>
+        </nav>}
       </div>
     </div>
   );

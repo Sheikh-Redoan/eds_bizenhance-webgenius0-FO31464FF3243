@@ -6,6 +6,7 @@ import { logout, selectIsAuthenticated, selectCurrentUser } from "../../redux/sl
 import { selectCurrentStep, nextStep } from "../../redux/slices/tutorialSlice";
 import logo from "../../assets/images/MainLogo(1).png";
 import { useGetUserDashboardQuery } from "../../redux/api/userApi"; // Added import
+import { baseApi } from "../../redux/api/baseApi";
 
 const ActiveFlagSVG = () => (
   <svg
@@ -52,6 +53,7 @@ const Navbar = () => {
 
   const handleLogout = () => {
     dispatch(logout());
+    dispatch(baseApi.util.resetApiState());
     navigate("/");
     setIsOpen(false);
   };

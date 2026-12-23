@@ -1,6 +1,6 @@
 import React from 'react';
 import { clsx } from 'clsx';
-import { Shield, Award, BookOpen, GraduationCap } from 'lucide-react';
+import { Shield, Award, BookOpen, GraduationCap, Music } from 'lucide-react';
 import { ROLES } from '../constants';
 
 export const RoleBadge = ({ role = ROLES.STUDENT, className }) => {
@@ -21,6 +21,11 @@ export const RoleBadge = ({ role = ROLES.STUDENT, className }) => {
       label: 'Master Linguist',
       icon: BookOpen,
       classes: 'bg-emerald-950/80 text-emerald-200 border-emerald-800/80',
+    },
+    [ROLES.ARTIST]: {
+      label: 'Artist',
+      icon: Music,
+      classes: 'bg-purple-950/80 text-purple-200 border-purple-800/80',
     },
     [ROLES.STUDENT]: {
       label: 'Guild Scholar',

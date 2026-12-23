@@ -1,132 +1,29 @@
-import React, { useState } from 'react';
-import { useParams, useNavigate } from 'react-router-dom';
-import { ArrowLeft, Check, X, Shield, Clock } from 'lucide-react';
-import Breadcrumbs from '../../../components/ui/Breadcrumbs';
+import { Link, useParams } from 'react-router-dom';
+import { useApproveCourseRequestMutation, useGetCourseQuery, useGetCourseRequestsQuery } from '../../../redux/api/communityApi';
 import Button from '../../../components/ui/Button';
-import ParchmentPanel from '../components/ParchmentPanel';
-import RoleGate from '../components/RoleGate';
-import { ROLES } from '../constants';
-import { useGetCourseQuery } from '../../../redux/api/communityApi';
+import { chamberError, chamberPath } from './chamberUtils';
 
-export const ManageRequests = () => {
+export default function ManageRequests() {
   const { courseId } = useParams();
-  const navigate = useNavigate();
-  const { data: course } = useGetCourseQuery(courseId);
+  const detail = useGetCourseQuery(courseId, { refetchOnMountOrArgChange: true });
+  const course = detail.currentData;
+  const host = course?.join_status === 'host' && !detail.isError;
+  const requests = useGetCourseRequestsQuery(courseId, { skip: !host, refetchOnMountOrArgChange: true });
+  const [approve, approval] = useApproveCourseRequestMutation();
+  const error = detail.error || requests.error;
 
-  const [requests, setRequests] = useState([
-    {
-      id: 'req-1',
-      studentName: 'Julian Mercer',
-      studentRole: 'student',
-      submittedAt: '2 hours ago',
-      experience: 'Intermediate Spanish learner. Loves romantic boleros and wants to refine accent.',
-      status: 'pending',
-    },
-    {
-      id: 'req-2',
-      studentName: 'Lyra Silvertongue',
-      studentRole: 'student',
-      submittedAt: '1 day ago',
-      experience: 'Studying Romance linguistics at academy. Eager for rhythmic poetry analysis.',
-      status: 'pending',
-    },
-  ]);
-
-  const handleDecide = (requestId, status) => {
-    setRequests((prev) =>
-      prev.map((r) => (r.id === requestId ? { ...r, status } : r))
-    );
-  };
-
-  const breadcrumbs = [
-    { label: 'Study Chambers', to: '/community/study-chambers' },
-    { label: course?.title || 'Course', to: `/community/study-chambers/courses/${courseId}` },
-    { label: 'Manage Petitions' },
-  ];
-
-  return (
-    <RoleGate allowedRoles={[ROLES.TEACHER, ROLES.ADMIN]} showNotice>
-      <div className="max-w-4xl mx-auto px-4 py-6 space-y-5">
-        <div className="flex items-center justify-between">
-          <Breadcrumbs items={breadcrumbs} />
-          <button
-            type="button"
-            onClick={() => navigate(`/community/study-chambers/courses/${courseId}`)}
-            className="text-xs font-serif text-stone-600 hover:text-stone-900 flex items-center gap-1"
-          >
-            <ArrowLeft size={13} />
-            <span>Return to Course</span>
-          </button>
-        </div>
-
-        <ParchmentPanel className="space-y-6">
-          <div>
-            <h1 className="text-2xl font-serif font-bold text-stone-900">
-              Apprentice Admission Petitions
-            </h1>
-            <p className="text-xs font-serif text-stone-600 mt-0.5">
-              Review and decide scholar applications for <strong>{course?.title || 'this cohort'}</strong>.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            {requests.map((req) => (
-              <div
-                key={req.id}
-                className="p-4 rounded-xl bg-white/80 border border-stone-300 shadow-2xs space-y-3"
-              >
-                <div className="flex items-center justify-between">
-                  <div>
-                    <h3 className="font-serif font-bold text-base text-stone-900">
-                      {req.studentName}
-                    </h3>
-                    <span className="text-[11px] font-sans text-stone-500">
-                      Petitioned {req.submittedAt}
-                    </span>
-                  </div>
-
-                  <span className={`text-xs font-serif font-bold px-2.5 py-0.5 rounded capitalize ${
-                    req.status === 'approved'
-                      ? 'bg-emerald-100 text-emerald-800'
-                      : req.status === 'denied'
-                      ? 'bg-red-100 text-red-800'
-                      : 'bg-amber-100 text-amber-900'
-                  }`}>
-                    {req.status}
-                  </span>
-                </div>
-
-                <p className="text-xs font-serif text-stone-700 bg-amber-50/60 p-3 rounded border border-amber-900/10">
-                  {req.experience}
-                </p>
-
-                {req.status === 'pending' && (
-                  <div className="flex items-center justify-end gap-2 pt-1">
-                    <button
-                      type="button"
-                      onClick={() => handleDecide(req.id, 'denied')}
-                      className="px-3 py-1.5 rounded text-xs font-serif text-red-700 hover:bg-red-50 border border-red-200 flex items-center gap-1"
-                    >
-                      <X size={13} />
-                      <span>Decline</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => handleDecide(req.id, 'approved')}
-                      className="px-4 py-1.5 rounded text-xs font-serif bg-emerald-800 hover:bg-emerald-700 text-emerald-100 flex items-center gap-1"
-                    >
-                      <Check size={13} />
-                      <span>Approve Scholar</span>
-                    </button>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        </ParchmentPanel>
-      </div>
-    </RoleGate>
-  );
-};
-
-export default ManageRequests;
+  return <section className="max-w-4xl mx-auto space-y-5 text-white font-Merriweather">
+    <Link className="underline" to={`${chamberPath}/courses/${courseId}`}>Back to chamber</Link>
+    <h1 className="text-3xl font-MetalMania">Pending join requests{course && `: ${course.title}`}</h1>
+    {error ? <p role="alert">{chamberError(error, 'Could not load requests.')}</p>
+      : course && !host ? <p>Only the chamber host can review requests.</p>
+      : !requests.currentData ? <p>Loading requests...</p>
+      : requests.currentData.length === 0 ? <p>No pending requests.</p>
+      : requests.currentData.map(request => <article key={request.id} className="flex flex-wrap justify-between items-center gap-4 p-5 bg-[#B49267]/30 border border-[#B49267]/50">
+        <div><h2>{request.user.name}</h2><p>Requested {new Date(request.created_at).toLocaleDateString()}</p></div>
+        <Button className="px-5 py-2" disabled={approval.isLoading || requests.isFetching} onClick={() => approve(request.id)}>Approve</Button>
+      </article>)}
+    {approval.error && <p role="alert">{chamberError(approval.error, 'Could not approve this request.')}</p>}
+    {approval.isSuccess && <p role="status">Request approved.</p>}
+  </section>;
+}

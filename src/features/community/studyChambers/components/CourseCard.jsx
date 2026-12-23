@@ -2,23 +2,13 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Clock, ChevronRight } from 'lucide-react';
 import buttonBorderSecondary from '../../../../assets/images/Buttonbordersecoundary.png';
-import { formatDate } from '../../utils/formatters';
+import { formatDate, timeAgo } from '../../utils/formatters';
 
-export const CourseCard = ({ course }) => {
+export const CourseCard = ({ course, own = false }) => {
   const navigate = useNavigate();
 
-  // Author details with fallback
-  const authorName = course.instructor?.name || 'Melody Mim';
-  const authorAvatar = course.instructor?.avatar;
-  const authorRole = course.instructor?.role || 'teacher';
-  const enrolledCount = course.enrolledCount ?? 1;
-  const maxStudents = course.maxStudents ?? 20;
-  const isEnrollmentOpen = enrolledCount < maxStudents;
-
-  // Format date display
-  const startDateText = course.startDate
-    ? `Starts ${formatDate(course.startDate)}`
-    : 'Starts 26 June';
+  const authorName = course.creator?.name || (own ? 'You' : 'Chamber host');
+  const authorAvatar = course.creator?.avatar;
 
   return (
     <div className="w-full bg-[#B49267]/30 border border-[#B49267]/50 p-5 sm:p-6 flex flex-col justify-start items-start gap-3.5 transition-all hover:bg-[#B49267]/35 shadow-sm">
@@ -45,16 +35,14 @@ export const CourseCard = ({ course }) => {
 
             <div className="flex flex-wrap items-center gap-2 text-white/70 text-xs font-normal font-Merriweather">
               <div className="flex items-center gap-1.5 capitalize">
-                <span>Student</span>
-                <span className="w-px h-3 bg-white/60 inline-block" />
-                <span className="capitalize">{authorRole}</span>
+                <span>{course.creator?.role || 'Host'}</span>
               </div>
 
               <span className="w-1 h-1 bg-zinc-300 rounded-full inline-block" />
 
               <div className="inline-flex items-center gap-1">
                 <Clock size={11} className="text-white/70 shrink-0" />
-                <span>21h ago</span>
+                <span>{timeAgo(course.created_at)}</span>
               </div>
             </div>
           </div>
@@ -64,14 +52,14 @@ export const CourseCard = ({ course }) => {
         <div className="flex flex-col items-end gap-1 text-right shrink-0">
           <div className="pb-0.5 border-b border-white/50 inline-flex items-center gap-1">
             <span className="text-white/70 text-[10px] sm:text-xs font-normal font-Merriweather">
-              Enrollment{' '}
+              Status{' '}
             </span>
             <span className="text-white text-[10px] sm:text-xs font-normal font-Merriweather font-semibold">
-              {isEnrollmentOpen ? 'open' : 'closed'}
+              {course.status}
             </span>
           </div>
           <span className="text-white text-xs sm:text-sm font-normal font-Merriweather">
-            {startDateText}
+            {formatDate(course.session_date_time)}
           </span>
         </div>
       </div>
@@ -81,22 +69,23 @@ export const CourseCard = ({ course }) => {
         {course.language && (
           <div className="px-2 py-0.5 border border-white/70 flex items-center justify-center">
             <span className="text-white/80 text-[10px] sm:text-xs font-normal font-Merriweather">
-              {course.language}
+              {course.language.name}
             </span>
           </div>
         )}
-        {course.level && (
+        {course.topic && (
           <div className="px-2 py-0.5 border border-white/70 flex items-center justify-center">
             <span className="text-white/80 text-[10px] sm:text-xs font-normal font-Merriweather">
-              {course.level}
+              {course.topic}
             </span>
           </div>
         )}
         <div className="px-2 py-0.5 border border-white/70 flex items-center justify-center">
           <span className="text-white/80 text-[10px] sm:text-xs font-normal font-Merriweather">
-            {enrolledCount} students
+            {course.approved_members_count} approved members
           </span>
         </div>
+        {own && course.pending_requests_count != null && <span>{course.pending_requests_count} pending requests</span>}
       </div>
 
       {/* Bottom Row: Course Title & Description + View Course Button */}

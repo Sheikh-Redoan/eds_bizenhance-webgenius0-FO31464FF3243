@@ -21,7 +21,6 @@ const StudyChambers = lazy(() => import('./studyChambers/StudyChambers'));
 const CreateCourse = lazy(() => import('./studyChambers/CreateCourse'));
 const CourseDetail = lazy(() => import('./studyChambers/CourseDetail'));
 const ManageRequests = lazy(() => import('./studyChambers/ManageRequests'));
-const CourseChat = lazy(() => import('./studyChambers/CourseChat'));
 
 // Creative Forge
 const CreativeForge = lazy(() => import('./creativeForge/CreativeForge'));
@@ -81,8 +80,9 @@ export const CommunityRoutes = () => {
           <Route path="study-chambers" element={<RouteAuth><StudyChambers /></RouteAuth>} />
           <Route path="study-chambers/courses/new" element={<RouteAuth><CreateCourse /></RouteAuth>} />
           <Route path="study-chambers/courses/:courseId" element={<RouteAuth><CourseDetail /></RouteAuth>} />
+          <Route path="study-chambers/courses/:courseId/edit" element={<RouteAuth><CreateCourse /></RouteAuth>} />
           <Route path="study-chambers/courses/:courseId/requests" element={<RouteAuth><ManageRequests /></RouteAuth>} />
-          <Route path="study-chambers/courses/:courseId/chat" element={<RouteAuth><CourseChat /></RouteAuth>} />
+          <Route path="study-chambers/courses/:courseId/chat" element={<Navigate to=".." relative="path" replace />} />
 
           {/* Creative Forge */}
           <Route path="creative-forge" element={<RouteAuth><CreativeForge /></RouteAuth>} />
