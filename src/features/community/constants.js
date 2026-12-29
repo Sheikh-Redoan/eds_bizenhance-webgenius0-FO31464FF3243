@@ -1,5 +1,5 @@
 export const ROLES = {
-  STUDENT: 'student',
+  STUDENT: 'user',
   TEACHER: 'teacher',
   LINGUIST: 'linguist',
   ARTIST: 'artist',
