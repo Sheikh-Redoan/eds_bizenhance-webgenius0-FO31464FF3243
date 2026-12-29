@@ -218,27 +218,88 @@ export const communityApi = baseApi.injectEndpoints({
       invalidatesTags: ['Course', 'Enrollment'],
     }),
 
-    // Contests & Creative Forge
+    // ── Contests & Creative Forge ───────────────────────────────────────────
     getContests: builder.query({
-      queryFn: async () => {
-        return { data: MOCK_CONTESTS };
+      query: ({ status, media_type, per_page = 20, page = 1 } = {}) => {
+        const params = { per_page, page };
+        if (status) params.status = status;
+        if (media_type) params.media_type = media_type;
+        return { url: '/creative-forge/contests', params };
       },
+      transformResponse: (res) => res.data,
       providesTags: [{ type: 'Contest', id: 'LIST' }],
     }),
 
     getContest: builder.query({
-      queryFn: async (contestId) => {
-        const contest = MOCK_CONTESTS.find((c) => c.id === contestId) || MOCK_CONTESTS[0];
-        return { data: contest };
-      },
+      query: (contestId) => `/creative-forge/contests/${contestId}`,
+      transformResponse: (res) => res.data,
       providesTags: (result, error, id) => [{ type: 'Contest', id }],
     }),
 
+    getActiveAgreement: builder.query({
+      query: () => '/creative-forge/agreement/active',
+      transformResponse: (res) => res.data,
+      providesTags: ['Agreement'],
+    }),
+
     submitCreativeWork: builder.mutation({
-      queryFn: async ({ contestId, submission }) => {
-        return { data: { success: true, id: `sub-${Date.now()}` } };
+      query: (formData) => ({
+        url: '/creative-forge/submit',
+        method: 'POST',
+        body: formData,
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: (result, error, formData) => {
+        const contestId = formData instanceof FormData ? formData.get('contest_id') : undefined;
+        return [
+          { type: 'Contest', id: 'LIST' },
+          ...(contestId ? [{ type: 'Contest', id: String(contestId) }] : []),
+          'Submission',
+        ];
       },
-      invalidatesTags: (result, error, { contestId }) => [{ type: 'Contest', id: contestId }],
+    }),
+
+    getMySubmissions: builder.query({
+      query: () => '/creative-forge/my-submissions',
+      transformResponse: (res) => res.data,
+      providesTags: ['Submission'],
+    }),
+
+    withdrawSubmission: builder.mutation({
+      query: (submissionId) => ({
+        url: `/creative-forge/withdraw/${submissionId}`,
+        method: 'POST',
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: ['Submission', { type: 'Contest', id: 'LIST' }],
+    }),
+
+    getBlindEntries: builder.query({
+      query: (contestId) => `/creative-forge/contests/${contestId}/entries`,
+      transformResponse: (res) => res.data,
+      providesTags: (result, error, id) => [{ type: 'BlindEntries', id }],
+    }),
+
+    castVote: builder.mutation({
+      query: ({ contest_id, submission_id }) => ({
+        url: '/creative-forge/vote',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contest_id, submission_id }),
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: (result, error, { contest_id }) => [
+        { type: 'BlindEntries', id: String(contest_id) },
+        { type: 'Contest', id: String(contest_id) },
+        { type: 'Contest', id: 'LIST' },
+        { type: 'ContestResults', id: String(contest_id) },
+      ],
+    }),
+
+    getContestResults: builder.query({
+      query: (contestId) => `/creative-forge/contests/${contestId}/results`,
+      transformResponse: (res) => res.data,
+      providesTags: (result, error, id) => [{ type: 'ContestResults', id }],
     }),
 
     // Living Archives Songs
@@ -286,7 +347,13 @@ export const {
   useApproveCourseRequestMutation,
   useGetContestsQuery,
   useGetContestQuery,
+  useGetActiveAgreementQuery,
   useSubmitCreativeWorkMutation,
+  useGetMySubmissionsQuery,
+  useWithdrawSubmissionMutation,
+  useGetBlindEntriesQuery,
+  useCastVoteMutation,
+  useGetContestResultsQuery,
   useGetArchivedSongsQuery,
   useGetArchivedSongQuery,
 } = communityApi;

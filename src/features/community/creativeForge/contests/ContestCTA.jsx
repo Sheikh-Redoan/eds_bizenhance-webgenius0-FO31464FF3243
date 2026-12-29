@@ -2,23 +2,19 @@ import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Send, Eye, Trophy } from 'lucide-react';
 import Button from '../../../../components/ui/Button';
-import { CONTEST_PHASE } from '../../constants';
 
-export const ContestCTA = ({
-  contest,
-  phase,
-  className,
-}) => {
+export const ContestCTA = ({ contest }) => {
   const navigate = useNavigate();
+  const status = contest?.status;
 
-  if (phase === CONTEST_PHASE.OPEN) {
+  if (status === 'submission_open') {
     return (
       <div className="p-5 rounded-xl bg-[#faf6ee] border-2 border-amber-900/40 shadow-sm space-y-3">
         <h4 className="font-serif font-bold text-base text-stone-900">
           Submissions Are Open
         </h4>
         <p className="text-xs font-serif text-stone-600 leading-relaxed">
-          Translate and adapt the designated poem or song verse. Submissions will be stripped of identifying marks for blind peer voting.
+          Submit your original creative work. Creator identities will be hidden behind a blind code during voting.
         </p>
         <Button
           variant="ornate"
@@ -32,14 +28,14 @@ export const ContestCTA = ({
     );
   }
 
-  if (phase === CONTEST_PHASE.BLIND_VOTING) {
+  if (status === 'voting_open') {
     return (
       <div className="p-5 rounded-xl bg-[#faf6ee] border-2 border-amber-900/40 shadow-sm space-y-3">
         <h4 className="font-serif font-bold text-base text-stone-900">
           Blind Voting In Progress
         </h4>
         <p className="text-xs font-serif text-stone-600 leading-relaxed">
-          Author identities are completely sealed. Cast your ballot based purely on rhythmic meter, poetic fidelity, and cadence.
+          Author identities are completely sealed. Cast your ballot based purely on the creative work.
         </p>
         <Button
           variant="ornate"
@@ -60,15 +56,15 @@ export const ContestCTA = ({
     );
   }
 
-  if (phase === CONTEST_PHASE.RESULTS) {
+  if (status === 'voting_closed' || status === 'completed') {
     return (
       <div className="p-5 rounded-xl bg-[#faf6ee] border-2 border-purple-900/40 shadow-sm space-y-3">
         <h4 className="font-serif font-bold text-base text-purple-950 flex items-center gap-1.5">
           <Trophy size={16} className="text-purple-700" />
-          <span>Tournament Concluded</span>
+          <span>Voting Closed</span>
         </h4>
         <p className="text-xs font-serif text-stone-600 leading-relaxed">
-          The ballots have been tallied and the bards unmasked. Review the winning verse and full community rankings.
+          The ballots have been tallied and creators unmasked. Review the final standings.
         </p>
         <Button
           variant="ornate"
@@ -84,7 +80,11 @@ export const ContestCTA = ({
 
   return (
     <div className="p-4 rounded-xl bg-stone-200/80 border border-stone-300 text-xs font-serif text-stone-600 text-center">
-      Contest is currently in preparation.
+      {status === 'under_review'
+        ? 'Submissions are currently under Admin review.'
+        : status === 'paused'
+        ? 'This contest is currently paused.'
+        : 'Contest is currently upcoming.'}
     </div>
   );
 };

@@ -21,18 +21,8 @@ export const CommunityPolls = () => {
     { id: 'D', label: 'Guild Gate' },
   ];
 
-  const handleVoteSubmit = async () => {
+  const handleVoteSubmit = () => {
     if (!selectedOption) return;
-    try {
-      if (submitPollVote) {
-        await submitPollVote({
-          pollId: 'feature-poll-1',
-          optionId: selectedOption,
-        }).unwrap();
-      }
-    } catch {
-      // Local fallback
-    }
     setHasVoted(true);
   };
 
