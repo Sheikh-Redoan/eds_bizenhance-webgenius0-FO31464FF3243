@@ -20,12 +20,18 @@ export const authApi = baseApi.injectEndpoints({
       async onQueryStarted(arg, { dispatch, queryFulfilled }) {
         try {
           const { data } = await queryFulfilled;
-          dispatch(
-            setCredentials({
-              token: data.data.token,
-              user: data.data.user,
-            })
-          );
+          const user = data?.data?.user;
+          const isTeacher = user?.role?.toLowerCase() === "teacher";
+          const isApproved = !isTeacher || user?.teacher_status === "approved";
+
+          if (isApproved && data?.data?.token) {
+            dispatch(
+              setCredentials({
+                token: data.data.token,
+                user,
+              })
+            );
+          }
         } catch (err) {
           console.error("Login failed", err);
         }

@@ -12,6 +12,7 @@ import Membership from "./features/auth/Membership";
 import Contact from "./features/contact/Contact";
 import Login from "./features/login/Login";
 import Signup from "./features/signup/Signup";
+import TeacherDocumentUpload from "./features/signup/TeacherDocumentUpload";
 import Home from "./features/home/home";
 import ForgotPassword from "./features/forgotpassword/ForgotPassword";
 import PaymentSuccess from "./features/payment/PaymentSuccess";
@@ -83,6 +84,7 @@ function App() {
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/signup" element={<Signup />} />
+            <Route path="/signup/teacher-verification" element={<TeacherDocumentUpload />} />
             <Route path="/forgot-password" element={<ForgotPassword />} />
             <Route path="/payment/success" element={<PaymentSuccess />} />
             <Route path="/community/*" element={<CommunityRoutes />} />

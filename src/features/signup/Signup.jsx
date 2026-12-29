@@ -1,6 +1,6 @@
 /* eslint-disable no-unused-vars */
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useRegisterMutation } from "../../redux/endpoints/authApi";
 import Input from "../../components/ui/Input";
 import Button from "../../components/ui/Button";
@@ -9,17 +9,19 @@ import buttonBG from "../../assets/images/Buttonbordersecoundary.png";
 import loginBorder from "../../assets/images/signup page border.svg";
 import logo from "../../assets/images/MainLogo.png";
 import { motion } from "framer-motion";
-import { User, Mail, Lock, UserPlus, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { User, Mail, Lock, UserPlus, Eye, EyeOff, AlertCircle, ArrowRight } from "lucide-react";
 
 const Signup = () => {
+  const location = useLocation();
   const navigate = useNavigate();
   const [register, { isLoading }] = useRegisterMutation();
+  const previousData = location.state?.registrationData;
   const [formData, setFormData] = useState({
-    name: "",
-    email: "",
-    password: "",
-    confirmPassword: "",
-    role: ROLES.STUDENT,
+    name: previousData?.name || "",
+    email: previousData?.email || "",
+    password: previousData?.password || "",
+    confirmPassword: previousData?.password_confirmation || "",
+    role: previousData?.role ? previousData.role.toLowerCase() : ROLES.STUDENT,
   });
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -81,17 +83,36 @@ const Signup = () => {
       setErrors(validationErrors);
       return;
     }
+
+    const formattedRole =
+      formData.role.charAt(0).toUpperCase() + formData.role.slice(1);
+
+    if (formData.role === ROLES.TEACHER) {
+      navigate("/signup/teacher-verification", {
+        state: {
+          registrationData: {
+            name: formData.name,
+            email: formData.email,
+            password: formData.password,
+            password_confirmation: formData.confirmPassword,
+            role: formattedRole,
+          },
+        },
+      });
+      return;
+    }
     
     setIsSubmitting(true);
     
     try {
-      await register({
-        name: formData.name,
-        email: formData.email,
-        password: formData.password,
-        password_confirmation: formData.confirmPassword,
-        role: formData.role,
-      }).unwrap();
+      const payload = new FormData();
+      payload.append("name", formData.name);
+      payload.append("email", formData.email);
+      payload.append("password", formData.password);
+      payload.append("password_confirmation", formData.confirmPassword);
+      payload.append("role", formattedRole);
+
+      await register(payload).unwrap();
       
       console.log("Registration successful - First time user");
       // Set flag for first-time login to trigger tutorial
@@ -100,7 +121,15 @@ const Signup = () => {
       
     } catch (error) {
       console.error("Registration error:", error);
-      const msg = error?.data?.message || "Registration failed. Please try again.";
+      const fieldErrors = error?.data?.errors;
+      let msg = error?.data?.message || "Registration failed. Please try again.";
+      if (fieldErrors && typeof fieldErrors === "object") {
+        const firstKey = Object.keys(fieldErrors)[0];
+        const firstMsg = Array.isArray(fieldErrors[firstKey])
+          ? fieldErrors[firstKey][0]
+          : fieldErrors[firstKey];
+        if (firstMsg) msg = firstMsg;
+      }
       setErrors({ submit: msg });
     } finally {
       setIsSubmitting(false);
@@ -153,9 +182,7 @@ const Signup = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ 
-      height: "calc(100vh - 81px)"
-    }}>
+    <div className="min-h-[calc(100vh-81px)] flex items-center justify-center p-4 py-12">
       <motion.div
         className="max-w-[500px] w-full overflow-visible"
         initial="hidden"
@@ -402,6 +429,11 @@ const Signup = () => {
                       transition={{ duration: 1, repeat: Infinity, ease: "linear" }}
                     />
                     Creating Account...
+                  </>
+                ) : formData.role === ROLES.TEACHER ? (
+                  <>
+                    Continue to Document Upload
+                    <ArrowRight size={18} />
                   </>
                 ) : (
                   <>

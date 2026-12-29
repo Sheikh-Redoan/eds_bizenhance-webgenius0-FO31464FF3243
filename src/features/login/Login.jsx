@@ -8,7 +8,7 @@ import buttonBG from "../../assets/images/Buttonbordersecoundary.png";
 import loginBorder from "../../assets/images/login page border.svg";
 import logo from "../../assets/images/MainLogo.png";
 import { motion } from "framer-motion";
-import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle } from "lucide-react";
+import { Mail, Lock, LogIn, Eye, EyeOff, AlertCircle, Clock, XCircle, ExternalLink, ArrowLeft } from "lucide-react";
 
 const Login = () => {
   const navigate = useNavigate();
@@ -20,6 +20,8 @@ const Login = () => {
   const [errors, setErrors] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
+  const [rememberMe, setRememberMe] = useState(false);
+  const [teacherStatusInfo, setTeacherStatusInfo] = useState(null);
 
   const validateForm = () => {
     const newErrors = {};
@@ -66,10 +68,22 @@ const Login = () => {
     setIsSubmitting(true);
     
     try {
-      await login({ 
+      const response = await login({ 
         email: formData.email, 
-        password: formData.password 
+        password: formData.password,
+        remember_me: rememberMe,
       }).unwrap();
+
+      const user = response?.data?.user;
+      const isTeacher = user?.role?.toLowerCase() === "teacher";
+
+      if (isTeacher && user?.teacher_status !== "approved") {
+        setTeacherStatusInfo({
+          status: user?.teacher_status || "pending",
+          user,
+        });
+        return;
+      }
       
       console.log("Login successful");
       navigate("/dashboard");
@@ -129,7 +143,7 @@ const Login = () => {
   };
 
   return (
-    <div className="flex items-center justify-center p-4" style={{height: "calc(100vh - 81px)"}}>
+    <div className="min-h-[calc(100vh-81px)] flex items-center justify-center p-4 py-12">
       <motion.div
         className="max-w-[500px] w-full overflow-visible"
         initial="hidden"
@@ -149,7 +163,7 @@ const Login = () => {
         </div>
     
         <motion.div
-          className=" rounded-lg p-8 relative"
+          className="rounded-lg px-8 py-10 sm:px-10 sm:py-12 relative min-h-[500px] flex flex-col justify-center"
           variants={formVariants}
         >
           {/* Border Image as overlay */}
@@ -179,14 +193,99 @@ const Login = () => {
               <img src={logo} alt="Logo" className="h-16 w-auto mx-auto" />
             </motion.div>
             
-            <h1 className="text-center text-white text-3xl font-normal font-Morriweather leading-[60px] mb-2">
-              Login
+            <h1 className="text-center text-white text-3xl font-normal font-Merriweather leading-tight mb-2">
+              {teacherStatusInfo
+                ? teacherStatusInfo.status === "rejected"
+                  ? "Verification Declined"
+                  : "Pending Approval"
+                : "Login"}
             </h1>
             <p className="text-center justify-center text-white/80 text-l font-normal font-Merriweather leading-6">
-              Please enter your details to continue your journey
+              {teacherStatusInfo
+                ? "Teacher account verification status"
+                : "Please enter your details to continue your journey"}
             </p>
           </motion.div>
 
+          {teacherStatusInfo ? (
+            <div className="space-y-6">
+              <div
+                className={`p-5 border text-center space-y-3 ${
+                  teacherStatusInfo.status === "rejected"
+                    ? "border-red-400/50 bg-red-500/10"
+                    : "border-[#B49267] bg-[#B49267]/30"
+                }`}
+              >
+                <div
+                  className={`w-12 h-12 rounded-full flex items-center justify-center mx-auto border ${
+                    teacherStatusInfo.status === "rejected"
+                      ? "bg-red-500/20 border-red-400/40 text-red-300"
+                      : "bg-amber-500/20 border-[#D4A76A]/50 text-[#D4A76A]"
+                  }`}
+                >
+                  {teacherStatusInfo.status === "rejected" ? (
+                    <XCircle size={24} />
+                  ) : (
+                    <Clock size={24} />
+                  )}
+                </div>
+
+                <div
+                  className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs font-Merriweather uppercase tracking-wider ${
+                    teacherStatusInfo.status === "rejected"
+                      ? "bg-red-500/20 border-red-400/40 text-red-200"
+                      : "bg-amber-500/20 border-amber-400/40 text-amber-200"
+                  }`}
+                >
+                  Status: {teacherStatusInfo.status}
+                </div>
+
+                <p className="text-white text-sm font-Merriweather leading-relaxed">
+                  {teacherStatusInfo.status === "rejected"
+                    ? teacherStatusInfo.user?.teacher_rejection_note ||
+                      "Your teacher verification document was not approved. Please contact support for further assistance."
+                    : "Your teacher account is currently pending admin approval. You will be able to log in once an administrator reviews and approves your verification document."}
+                </p>
+
+                <div className="pt-2 border-t border-[#B49267]/30 text-xs text-white/75 font-Merriweather space-y-1">
+                  {teacherStatusInfo.user?.name && (
+                    <p>
+                      <span className="text-[#D4A76A]">Name:</span>{" "}
+                      {teacherStatusInfo.user.name}
+                    </p>
+                  )}
+                  {teacherStatusInfo.user?.email && (
+                    <p>
+                      <span className="text-[#D4A76A]">Email:</span>{" "}
+                      {teacherStatusInfo.user.email}
+                    </p>
+                  )}
+                  {teacherStatusInfo.user?.teacher_document && (
+                    <p className="pt-1">
+                      <a
+                        href={teacherStatusInfo.user.teacher_document}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-[#D4A76A] hover:text-yellow-300 underline inline-flex items-center gap-1"
+                      >
+                        View Submitted Document <ExternalLink size={12} />
+                      </a>
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <Button
+                type="button"
+                onClick={() => setTeacherStatusInfo(null)}
+                className="py-5 text-center text-orange-100 text-base font-normal font-Merriweather leading-5 w-full flex items-center justify-center gap-2"
+                style={{ backgroundImage: `url(${buttonBG})` }}
+              >
+                <ArrowLeft size={18} />
+                Back to Login
+              </Button>
+            </div>
+          ) : (
           <form onSubmit={handleSubmit} className="space-y-6">
             {/* Email Input */}
             <motion.div variants={itemVariants}>
@@ -254,6 +353,8 @@ const Login = () => {
                 <input
                   type="checkbox"
                   id="remember"
+                  checked={rememberMe}
+                  onChange={(e) => setRememberMe(e.target.checked)}
                   className="w-4 h-4 text-[#B28769] bg-transparent border-[#B28769] rounded focus:ring-[#B28769]"
                 />
                 <label htmlFor="remember" className="text-white/70 text-sm font-Merriweather">
@@ -326,6 +427,7 @@ const Login = () => {
               <div className="flex-1 h-px bg-[#B28769]/30"></div>
             </motion.div>
           </form>
+          )}
 
           {/* Sign Up Link */}
           <motion.p 
