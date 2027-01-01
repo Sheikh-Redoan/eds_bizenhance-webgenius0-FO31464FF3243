@@ -2,7 +2,6 @@ import { baseApi } from './baseApi';
 import {
   MOCK_THREADS,
   MOCK_CONTESTS,
-  MOCK_SONGS_ARCHIVE,
 } from '../../features/community/mocks/communityData';
 
 export const communityApi = baseApi.injectEndpoints({
@@ -302,20 +301,90 @@ export const communityApi = baseApi.injectEndpoints({
       providesTags: (result, error, id) => [{ type: 'ContestResults', id }],
     }),
 
-    // Living Archives Songs
+    // ── Living Archives & Lyric Audit ──────────────────────────────────────
     getArchivedSongs: builder.query({
-      queryFn: async () => {
-        return { data: MOCK_SONGS_ARCHIVE };
+      query: ({ source_type, language_id, search, per_page = 15, page = 1 } = {}) => {
+        const params = { per_page, page };
+        if (source_type) params.source_type = source_type;
+        if (language_id) params.language_id = language_id;
+        if (search) params.search = search;
+        return { url: '/living-archives/songs', params };
       },
+      transformResponse: (res) => res.data,
       providesTags: [{ type: 'Song', id: 'LIST' }],
     }),
 
     getArchivedSong: builder.query({
-      queryFn: async (songId) => {
-        const song = MOCK_SONGS_ARCHIVE.find((s) => s.id === songId) || MOCK_SONGS_ARCHIVE[0];
-        return { data: song };
+      query: (songId) => `/living-archives/songs/${songId}`,
+      transformResponse: (res) => res.data,
+      providesTags: (result, error, id) => [{ type: 'Song', id: String(id) }],
+    }),
+
+    getContributorAgreement: builder.query({
+      query: () => '/living-archives/agreement/active',
+      transformResponse: (res) => res.data,
+      providesTags: ['Agreement'],
+    }),
+
+    getLyricRevisions: builder.query({
+      query: ({ song_id, status, per_page = 15, page = 1 } = {}) => {
+        const params = { per_page, page };
+        if (song_id) params.song_id = song_id;
+        if (status) params.status = status;
+        return { url: '/living-archives/revisions', params };
       },
-      providesTags: (result, error, id) => [{ type: 'Song', id }],
+      transformResponse: (res) => res.data,
+      providesTags: [{ type: 'LyricRevision', id: 'LIST' }],
+    }),
+
+    getLyricRevision: builder.query({
+      query: (revisionId) => `/living-archives/revisions/${revisionId}`,
+      transformResponse: (res) => res.data,
+      providesTags: (result, error, id) => [{ type: 'LyricRevision', id: String(id) }],
+    }),
+
+    createLyricRevision: builder.mutation({
+      query: ({ song_id, summary_note, changes }) => ({
+        url: '/living-archives/revisions/create',
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ song_id, summary_note, changes }),
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: (result, error, { song_id }) => [
+        { type: 'LyricRevision', id: 'LIST' },
+        { type: 'Song', id: String(song_id) },
+      ],
+    }),
+
+    updateLyricRevision: builder.mutation({
+      query: ({ revisionId, summary_note, changes }) => ({
+        url: `/living-archives/revisions/${revisionId}/update`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ summary_note, changes }),
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: (result, error, { revisionId, song_id }) => [
+        { type: 'LyricRevision', id: 'LIST' },
+        { type: 'LyricRevision', id: String(revisionId) },
+        ...(song_id ? [{ type: 'Song', id: String(song_id) }] : []),
+      ],
+    }),
+
+    reviewLyricRevision: builder.mutation({
+      query: ({ revisionId, decision, comment }) => ({
+        url: `/living-archives/revisions/${revisionId}/review`,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ decision, comment }),
+      }),
+      transformResponse: (res) => res.data,
+      invalidatesTags: (result, error, { revisionId }) => [
+        { type: 'LyricRevision', id: 'LIST' },
+        { type: 'LyricRevision', id: String(revisionId) },
+        { type: 'Song', id: 'LIST' },
+      ],
     }),
   }),
 });
@@ -356,4 +425,10 @@ export const {
   useGetContestResultsQuery,
   useGetArchivedSongsQuery,
   useGetArchivedSongQuery,
+  useGetContributorAgreementQuery,
+  useGetLyricRevisionsQuery,
+  useGetLyricRevisionQuery,
+  useCreateLyricRevisionMutation,
+  useUpdateLyricRevisionMutation,
+  useReviewLyricRevisionMutation,
 } = communityApi;

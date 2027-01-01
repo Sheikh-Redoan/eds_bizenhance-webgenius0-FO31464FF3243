@@ -16,7 +16,7 @@ export const baseApi = createApi({
   tagTypes: [
     "Auth", "User", "Language", "Category", "Song", "SongDetails", "Dashboard", "Plans", "FunFact",
     "Post", "Thread", "Course", "Contest", "Submission", "Agreement", "BlindEntries", "ContestResults",
-    "Enrollment", "Session", "Reply", "CommunityCategory"
+    "LyricRevision", "Enrollment", "Session", "Reply", "CommunityCategory"
   ],
   endpoints: () => ({}),
 });
